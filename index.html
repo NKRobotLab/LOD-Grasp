@@ -1,0 +1,348 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="LOD-Grasp generates task-oriented 6-DoF robot grasps by conditioning on functional parts and grasp orientations from language.">
+  <title>LOD-Grasp | Language-Aligned Diffusion for Task-Oriented Grasping</title>
+  <link rel="stylesheet" href="static/css/bulma.min.css">
+  <link rel="stylesheet" href="static/css/mvpnet.css">
+  <link rel="stylesheet" href="static/css/index.css">
+  <script defer src="static/js/index.js"></script>
+</head>
+<body id="top">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <main id="main">
+    <section class="hero publication-header" aria-labelledby="paper-title">
+      <div class="hero-body">
+        <div class="container is-max-desktop has-text-centered">
+          <h1 class="title is-1 publication-title" id="paper-title">LOD-Grasp: Language-Aligned Diffusion with Part-Orientation Conditioning for Task-Oriented Grasping</h1>
+          <p class="is-size-5 publication-authors author-list">
+            <span class="author-block"><span class="author-name">Yupeng Zhou</span><sup>1</sup>,</span>
+            <span class="author-block"><span class="author-name">Deyun Qin</span><sup>1</sup>,</span>
+            <span class="author-block"><span class="author-name">Hanqian Luo</span><sup>1,2</sup>,</span>
+            <span class="author-block"><span class="author-name">Zezhi Liu</span><sup>1,3</sup>,</span>
+            <span class="author-block"><span class="author-name">Shuaijie Li</span><sup>1</sup>,</span>
+            <span class="author-block"><span class="author-name">Yongchun Fang</span><sup>1*</sup></span>
+          </p>
+          <p class="is-size-5 publication-authors">
+            <span class="author-block"><sup>1</sup>Nankai University,</span>
+            <span class="author-block"><sup>2</sup>The Hong Kong Polytechnic University,</span>
+            <span class="author-block"><sup>3</sup>Zhongguancun Academy</span>
+          </p>
+          <p class="is-size-7">* Corresponding author</p>
+          <div class="publication-links" aria-label="Paper resources">
+            <span class="link-block"><button class="button is-normal is-rounded is-dark" type="button" disabled>Paper</button></span>
+            <span class="link-block"><a class="button is-normal is-rounded is-dark" href="#demos">Robot Demos</a></span>
+            <span class="link-block"><a class="button is-normal is-rounded is-dark" href="#bibtex">BibTeX</a></span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="hero teaser" aria-label="Paper overview">
+      <div class="container is-max-desktop">
+        <figure class="hero-body">
+          <img src="static/images/teaser.webp" width="1798" height="1364" fetchpriority="high"
+               alt="Comparison of four robot grasps for a cutting instruction, showing the effect of selecting the correct functional part and approach orientation.">
+          <figcaption class="subtitle has-text-centered">A task-compatible grasp must satisfy both the functional-part constraint and the orientation constraint.</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="section hero is-light" id="abstract" aria-labelledby="abstract-heading">
+      <div class="container is-max-desktop">
+        <div class="columns is-centered">
+          <div class="column is-four-fifths">
+            <h2 class="title is-2 has-text-centered" id="abstract-heading">Abstract</h2>
+            <div class="has-text-justified">
+              <p>Task-oriented grasping requires more than physical stability. For many tools, a grasp is only useful when it contacts the right functional part and approaches it from an orientation compatible with the intended task. LOD-Grasp generates 6-DoF grasps from free-form instructions by explicitly conditioning on both requirements. It first learns a controllable grasp prior from structured part-orientation descriptions through conditional diffusion with direction guidance. A LoRA-adapted language model then maps natural-language instructions into that condition space. We introduce POAGraspNet, a simulation dataset of 205 object instances and approximately 140,000 annotated grasps. LOD-Grasp reaches an orientation success rate of 91.96% in simulation and 92.50% on a physical robot using unseen object instances.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section frame" id="method" aria-labelledby="method-heading">
+      <h2 class="title is-2 has-text-centered" id="method-heading">Method</h2>
+      <p>Given an object point cloud and a free-form task instruction, LOD-Grasp samples 6-DoF grasp candidates and selects a candidate that satisfies the task constraints.</p>
+      <figure class="figure-card">
+        <img src="static/images/framework.webp" width="1900" height="1043" loading="lazy"
+             alt="LOD-Grasp pipeline showing structured prior learning, natural-language alignment, and grasp generation with evaluation at inference.">
+        <figcaption>The two training stages share a condition space. At inference, the aligned language representation conditions both candidate generation and ranking.</figcaption>
+      </figure>
+      <div class="stage-grid">
+        <article>
+          <h3>Stage I · Part-orientation prior</h3>
+          <p>Learn a conditional diffusion prior from structured part-orientation descriptions, with a direction guidance loss for the intended approach.</p>
+        </article>
+        <article>
+          <h3>Stage II · Language alignment</h3>
+          <p>Use a LoRA-adapted language model to align free-form task instructions to the learned condition space while keeping the grasp generator frozen.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="section frame" id="dataset" aria-labelledby="dataset-heading">
+      <h2 class="title is-2 has-text-centered" id="dataset-heading">POAGraspNet</h2>
+      <p>POAGraspNet links manipulation tasks to functional-part labels, semantic approach directions, and simulated 6-DoF grasps. Object instances are split between training and validation.</p>
+      <dl class="dataset-stats">
+        <div><dt>Object instances</dt><dd>205</dd></div>
+        <div><dt>Tool categories</dt><dd>10</dd></div>
+        <div><dt>Annotated grasps</dt><dd>~140,000</dd></div>
+      </dl>
+      <figure class="figure-card">
+        <img src="static/images/dataset.webp" width="1900" height="1148" loading="lazy"
+             alt="POAGraspNet construction process and representative grasps under different functional-part and orientation conditions.">
+        <figcaption>Dataset annotations associate each candidate grasp with a functional part and a semantic orientation in a category-level reference frame.</figcaption>
+      </figure>
+    </section>
+
+    <section class="section frame" id="results" aria-labelledby="results-heading">
+      <h2 class="title is-2 has-text-centered" id="results-heading">Experimental Results</h2>
+      <p>The main comparisons cover six tool categories and 12 task conditions. The real-robot experiment uses unseen physical instances and a Franka Research 3, with 120 trials per method and no real-world fine-tuning of LOD-Grasp.</p>
+
+      <div class="result-grid">
+        <article class="result-card">
+          <h3>Simulation</h3>
+          <div class="comparison" role="region" aria-label="Simulation comparison table" tabindex="0">
+            <table class="table is-fullwidth" aria-label="Simulation comparison, higher percentages are better">
+              <thead><tr><th scope="col">Method</th><th scope="col">OSR@30</th><th scope="col">TSR</th></tr></thead>
+              <tbody>
+                <tr><th scope="row">AnyGrasp</th><td>33.33%</td><td>14.88%</td></tr>
+                <tr><th scope="row">GraspGPT</th><td>21.73%</td><td>15.77%</td></tr>
+                <tr><th scope="row">ShapeGrasp</th><td>41.67%</td><td>37.50%</td></tr>
+                <tr><th scope="row">GRIM</th><td>45.83%</td><td>25.00%</td></tr>
+                <tr class="method-row"><th scope="row">LOD-Grasp</th><td>91.96%</td><td>83.04%</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </article>
+        <article class="result-card">
+          <h3>Real Robot</h3>
+          <div class="comparison" role="region" aria-label="Real-robot comparison table" tabindex="0">
+            <table class="table is-fullwidth" aria-label="Real-robot comparison, higher percentages are better">
+              <thead><tr><th scope="col">Method</th><th scope="col">OSR@30</th><th scope="col">TSR</th></tr></thead>
+              <tbody>
+                <tr><th scope="row">AnyGrasp</th><td>28.33%</td><td>11.67%</td></tr>
+                <tr><th scope="row">GraspGPT</th><td>30.00%</td><td>17.50%</td></tr>
+                <tr><th scope="row">ShapeGrasp</th><td>19.17%</td><td>18.33%</td></tr>
+                <tr><th scope="row">GRIM</th><td>40.00%</td><td>25.83%</td></tr>
+                <tr class="method-row"><th scope="row">LOD-Grasp</th><td>92.50%</td><td>90.00%</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </article>
+      </div>
+
+      <p class="metric-note"><strong>OSR@30</strong> is the orientation success rate within 30° of the target approach direction. <strong>TSR</strong> is the rate of stable grasps that also satisfy both task constraints.</p>
+      <div class="stage-grid">
+        <figure class="figure-card">
+          <img src="static/images/orientation-threshold.webp" width="1900" height="1097" loading="lazy"
+               alt="Orientation success rate versus angular tolerance for LOD-Grasp and four baseline methods.">
+          <figcaption>Orientation success across angular thresholds in simulation.</figcaption>
+        </figure>
+        <figure class="figure-card">
+          <img src="static/images/simulation-examples.webp" width="1900" height="1091" loading="lazy"
+               alt="Task-conditioned simulated input scenes and corresponding robot executions.">
+          <figcaption>Representative simulated inputs and task-conditioned executions.</figcaption>
+        </figure>
+      </div>
+      <p>On the unseen-instruction test split, LOD-Grasp achieves 53.87% TSR. Synonym-based formulations transfer more reliably than conversational or compositional instructions.</p>
+    </section>
+
+    <section class="section frame" id="demos" aria-labelledby="demos-heading">
+      <h2 class="title is-2 has-text-centered" id="demos-heading">Real-Robot Demonstrations</h2>
+      <div class="demo-heading">
+        <p>Compare functional use and handover for the same tool. Each task includes an external view and a RealSense view.</p>
+        <label class="tool-filter" id="tool-filter" hidden>
+          Tool
+          <span class="select">
+            <select id="demo-tool">
+              <option value="knife">Knife</option>
+              <option value="hammer">Hammer</option>
+              <option value="brush">Brush</option>
+              <option value="fork">Fork</option>
+              <option value="spoon">Spoon</option>
+              <option value="spatula">Spatula</option>
+            </select>
+          </span>
+        </label>
+      </div>
+      <div class="demo-group" data-tool="knife" aria-label="Knife demonstrations">
+        <article class="demo-case">
+          <h3>Knife <span>Cut</span></h3>
+          <div class="camera-grid">
+            <figure>
+              <video controls muted playsinline preload="none" src="static/videos/knife-cut-external.mp4" aria-label="Knife, cut, external camera"></video>
+              <figcaption>External camera</figcaption>
+            </figure>
+            <figure>
+              <video controls muted playsinline preload="none" src="static/videos/knife-cut-realsense.mp4" aria-label="Knife, cut, RealSense camera"></video>
+              <figcaption>RealSense camera</figcaption>
+            </figure>
+          </div>
+        </article>
+        <article class="demo-case">
+          <h3>Knife <span>Handover</span></h3>
+          <div class="camera-grid">
+            <figure>
+              <video controls muted playsinline preload="none" src="static/videos/knife-pass-external.mp4" aria-label="Knife, handover, external camera"></video>
+              <figcaption>External camera</figcaption>
+            </figure>
+            <figure>
+              <video controls muted playsinline preload="none" src="static/videos/knife-pass-realsense.mp4" aria-label="Knife, handover, RealSense camera"></video>
+              <figcaption>RealSense camera</figcaption>
+            </figure>
+          </div>
+        </article>
+      </div>
+      <div class="demo-group" data-tool="hammer" aria-label="Hammer demonstrations">
+        <article class="demo-case">
+          <h3>Hammer <span>Strike</span></h3>
+          <div class="camera-grid">
+            <figure>
+              <video controls muted playsinline preload="none" src="static/videos/hammer-strike-external.mp4" aria-label="Hammer, strike, external camera"></video>
+              <figcaption>External camera</figcaption>
+            </figure>
+            <figure>
+              <video controls muted playsinline preload="none" src="static/videos/hammer-strike-realsense.mp4" aria-label="Hammer, strike, RealSense camera"></video>
+              <figcaption>RealSense camera</figcaption>
+            </figure>
+          </div>
+        </article>
+        <article class="demo-case">
+          <h3>Hammer <span>Handover</span></h3>
+          <div class="camera-grid">
+            <figure>
+              <video controls muted playsinline preload="none" src="static/videos/hammer-pass-external.mp4" aria-label="Hammer, handover, external camera"></video>
+              <figcaption>External camera</figcaption>
+            </figure>
+            <figure>
+              <video controls muted playsinline preload="none" src="static/videos/hammer-pass-realsense.mp4" aria-label="Hammer, handover, RealSense camera"></video>
+              <figcaption>RealSense camera</figcaption>
+            </figure>
+          </div>
+        </article>
+      </div>
+      <div class="demo-group" data-tool="brush" aria-label="Brush demonstrations">
+        <article class="demo-case">
+          <h3>Brush <span>Clean</span></h3>
+          <div class="camera-grid">
+            <figure>
+              <video controls muted playsinline preload="none" src="static/videos/brush-clean-external.mp4" aria-label="Brush, clean, external camera"></video>
+              <figcaption>External camera</figcaption>
+            </figure>
+            <figure>
+              <video controls muted playsinline preload="none" src="static/videos/brush-clean-realsense.mp4" aria-label="Brush, clean, RealSense camera"></video>
+              <figcaption>RealSense camera</figcaption>
+            </figure>
+          </div>
+        </article>
+        <article class="demo-case">
+          <h3>Brush <span>Handover</span></h3>
+          <div class="camera-grid">
+            <figure>
+              <video controls muted playsinline preload="none" src="static/videos/brush-pass-external.mp4" aria-label="Brush, handover, external camera"></video>
+              <figcaption>External camera</figcaption>
+            </figure>
+            <figure>
+              <video controls muted playsinline preload="none" src="static/videos/brush-pass-realsense.mp4" aria-label="Brush, handover, RealSense camera"></video>
+              <figcaption>RealSense camera</figcaption>
+            </figure>
+          </div>
+        </article>
+      </div>
+      <div class="demo-group" data-tool="fork" aria-label="Fork demonstrations">
+        <article class="demo-case">
+          <h3>Fork <span>Eat</span></h3>
+          <div class="camera-grid">
+            <figure>
+              <video controls muted playsinline preload="none" src="static/videos/fork-eat-external.mp4" aria-label="Fork, eat, external camera"></video>
+              <figcaption>External camera</figcaption>
+            </figure>
+            <figure>
+              <video controls muted playsinline preload="none" src="static/videos/fork-eat-realsense.mp4" aria-label="Fork, eat, RealSense camera"></video>
+              <figcaption>RealSense camera</figcaption>
+            </figure>
+          </div>
+        </article>
+        <article class="demo-case">
+          <h3>Fork <span>Handover</span></h3>
+          <div class="camera-grid">
+            <figure>
+              <video controls muted playsinline preload="none" src="static/videos/fork-pass-external.mp4" aria-label="Fork, handover, external camera"></video>
+              <figcaption>External camera</figcaption>
+            </figure>
+            <figure>
+              <video controls muted playsinline preload="none" src="static/videos/fork-pass-realsense.mp4" aria-label="Fork, handover, RealSense camera"></video>
+              <figcaption>RealSense camera</figcaption>
+            </figure>
+          </div>
+        </article>
+      </div>
+      <div class="demo-group" data-tool="spoon" aria-label="Spoon demonstrations">
+        <article class="demo-case">
+          <h3>Spoon <span>Scoop</span></h3>
+          <div class="camera-grid">
+            <figure>
+              <video controls muted playsinline preload="none" src="static/videos/spoon-scoop-external.mp4" aria-label="Spoon, scoop, external camera"></video>
+              <figcaption>External camera</figcaption>
+            </figure>
+            <figure>
+              <video controls muted playsinline preload="none" src="static/videos/spoon-scoop-realsense.mp4" aria-label="Spoon, scoop, RealSense camera"></video>
+              <figcaption>RealSense camera</figcaption>
+            </figure>
+          </div>
+        </article>
+        <article class="demo-case">
+          <h3>Spoon <span>Handover</span></h3>
+          <div class="camera-grid">
+            <figure>
+              <video controls muted playsinline preload="none" src="static/videos/spoon-pass-external.mp4" aria-label="Spoon, handover, external camera"></video>
+              <figcaption>External camera</figcaption>
+            </figure>
+            <figure>
+              <video controls muted playsinline preload="none" src="static/videos/spoon-pass-realsense.mp4" aria-label="Spoon, handover, RealSense camera"></video>
+              <figcaption>RealSense camera</figcaption>
+            </figure>
+          </div>
+        </article>
+      </div>
+      <div class="demo-group" data-tool="spatula" aria-label="Spatula demonstrations">
+        <article class="demo-case">
+          <h3>Spatula <span>Cook</span></h3>
+          <div class="camera-grid">
+            <figure>
+              <video controls muted playsinline preload="none" src="static/videos/spatula-cook-external.mp4" aria-label="Spatula, cook, external camera"></video>
+              <figcaption>External camera</figcaption>
+            </figure>
+            <figure>
+              <video controls muted playsinline preload="none" src="static/videos/spatula-cook-realsense.mp4" aria-label="Spatula, cook, RealSense camera"></video>
+              <figcaption>RealSense camera</figcaption>
+            </figure>
+          </div>
+        </article>
+        <article class="demo-case">
+          <h3>Spatula <span>Handover</span></h3>
+          <div class="camera-grid">
+            <figure>
+              <video controls muted playsinline preload="none" src="static/videos/spatula-pass-external.mp4" aria-label="Spatula, handover, external camera"></video>
+              <figcaption>External camera</figcaption>
+            </figure>
+            <figure>
+              <video controls muted playsinline preload="none" src="static/videos/spatula-pass-realsense.mp4" aria-label="Spatula, handover, RealSense camera"></video>
+              <figcaption>RealSense camera</figcaption>
+            </figure>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="section frame" id="bibtex" aria-labelledby="bibtex-heading">
+      <h2 class="title is-3" id="bibtex-heading">BibTeX (Coming Soon)</h2>
+      <pre><code>......</code></pre>
+    </section>
+  </main>
+</body>
+</html>
