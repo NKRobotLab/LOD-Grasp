@@ -1,0 +1,52 @@
+schema_version: 1
+language_mode: qwen_anchor
+qwen_model: /path/to/Qwen2.5-3B-Instruct
+data:
+  gripper_name: franka_panda
+diffusion:
+  checkpoint_object_encoder_pretrained: null
+  num_embed_dim: 256
+  num_obs_dim: 512
+  diffusion_embed_dim: 512
+  image_size: 256
+  num_diffusion_iters: 10
+  num_diffusion_iters_eval: 10
+  obs_backbone: pointnet
+  compositional_schedular: true
+  loss_pointmatching: false
+  loss_l1_pos: true
+  loss_l1_rot: true
+  grasp_repr: r3_so3
+  kappa: 1.0
+  clip_sample: true
+  beta_schedule: squaredcos_cap_v2
+  attention: cat_attn
+  gripper_name: franka_panda
+  pose_repr: mlp
+  num_grasps_per_object: 150
+  use_language_conditioning: true
+  clip_backbone: ViT-B/32
+  lang_proj_dim: 512
+discriminator:
+  checkpoint: /path/to/evaluator.pth
+  checkpoint_object_encoder_pretrained: null
+  num_obs_dim: 512
+  obs_backbone: pointnet
+  grasp_repr: r3_so3
+  pose_repr: mlp
+  topk_ratio: 0.75
+  kappa: 1.0
+  gripper_name: franka_panda
+  use_language_conditioning: true
+  clip_backbone: ViT-B/32
+  lang_proj_dim: 512
+eval:
+  model_name: diffusion-discriminator
+  checkpoint: /path/to/generator.pth
+selection:
+  candidates: 150
+  confidence_threshold: 0.6
+  collision_threshold_m: 0.009
+  local_grasp_frame_correction_z_deg: 90
+  rule: highest_evaluator_score_after_collision_filtering
+  require_scene_point_cloud_for_collision_filtering: true

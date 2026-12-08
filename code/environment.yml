@@ -1,0 +1,11 @@
+name: lodgrasp-review
+channels:
+  - conda-forge
+dependencies:
+  - python=3.11
+  - pip
+  - pip:
+      - -r requirements-lock.txt
+
+# The retained runnable environment used Python 3.11.14. CUDA-enabled PyTorch
+# and the local PointNet++ extension require an NVIDIA CUDA toolchain.

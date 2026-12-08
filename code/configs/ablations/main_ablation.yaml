@@ -1,0 +1,30 @@
+variants:
+  full:
+    language_mode: qwen_anchor
+    training: scripts/train_stage1.sh then scripts/train_stage2.sh
+  no_orientation_conditioning:
+    language_mode: qwen_anchor
+    environment:
+      LODGRASP_NO_ORIENTATION_CONDITION: "1"
+    launchers:
+      - scripts/ablations/train_stage1_no_orientation.sh
+      - scripts/ablations/train_stage2_no_orientation.sh
+  no_stage_i_pretraining:
+    language_mode: qwen_anchor
+    environment:
+      STAGE2_RANDOM_INIT: "1"
+      LODGRASP_STAGE2_TRAIN_FULL_MODEL: "1"
+    launcher: scripts/ablations/train_stage2_no_stage1_prior.sh
+  direct_clip_natural:
+    language_mode: clip_natural
+    retraining_required: false
+    checkpoint: same_full_generator_and_evaluator_checkpoint
+    launcher: scripts/ablations/eval_clip_natural.sh
+paired_evaluation:
+  trials: 224
+  objects: [knife, hammer, brush, spoon]
+  tasks_per_object: 2
+  scenes_per_task: 2
+  trials_per_scene: 14
+  raw_candidates: 150
+  paired_seed: 20260719

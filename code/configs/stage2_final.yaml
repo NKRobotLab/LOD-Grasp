@@ -1,0 +1,72 @@
+schema_version: 1
+stage: stage_ii_natural_language_alignment
+language_mode: qwen_anchor
+initialization:
+  generator: /path/to/stage1_generator_last.pth
+  evaluator: /path/to/stage1_evaluator_last.pth
+  reset_epoch_on_stage1_load: true
+language:
+  qwen_model: /path/to/Qwen2.5-3B-Instruct
+  use_4bit: true
+  quantization: nf4
+  double_quantization: true
+  compute_dtype: bfloat16
+  max_token_length: 64
+  backbone_hidden_size: 2048
+  projector: [2048, 1024, 512]
+  lora_rank: 16
+  lora_alpha: 32
+  lora_dropout: 0.05
+  lora_targets: [q_proj, k_proj, v_proj, o_proj]
+  residual_adapter: [layer_norm_512, linear_512_1024, gelu, linear_1024_512]
+  clip_anchor: ViT-B/32
+  alignment_schedule:
+    anchor_only_steps: 3000
+    cross_fade_steps: 5000
+    final_physics_weight: 1.0
+    initial_anchor_weight: 10.0
+frozen:
+  - generator_pointnet_object_encoder
+  - generator_diffusion_grasp_head
+  - generator_clip_text_encoder
+  - generator_stage_i_clip_projection
+  - evaluator_clip_text_encoder
+  - evaluator_stage_i_clip_projection
+trainable:
+  - generator_qwen_lora_parameters
+  - generator_qwen_mlp_projector
+  - generator_residual_language_adapter
+  - evaluator_qwen_lora_parameters
+  - evaluator_qwen_mlp_projector
+  - evaluator_object_encoder
+  - evaluator_grasp_encoder
+  - evaluator_prediction_head
+generator_alignment:
+  point_count: 3500
+  grasps_per_object: 500
+  batch_size: 8
+  epochs: 1000
+  learning_rate: 1.0e-5
+  save_frequency: 1000
+evaluator_alignment:
+  point_count: 2048
+  grasps_per_object: 300
+  batch_size: 16
+  epochs: 1000
+  learning_rate: 1.0e-5
+  save_frequency: 1000
+  discriminator_ratio: [0.50, 0.45, 0.00, 0.05, 0.00, 0.00, 0.00]
+optimizer:
+  type: AdamW
+  weight_decay: 0.05
+  gradient_clip: -1
+runtime:
+  workers: 6
+  gpus: 1
+  token_cache: true
+  deduplicate_batch_text: true
+  use_backbone_only: true
+  gradient_checkpointing: false
+  configured_random_seed: -1
+evidence:
+  launcher: scripts/train_stage2.sh

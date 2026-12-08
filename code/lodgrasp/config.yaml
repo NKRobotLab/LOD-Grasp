@@ -1,0 +1,153 @@
+# Base Hydra schema. Final experiment overrides are recorded under ../../configs/.
+data:
+    root_dir: ''
+    cache_dir: '/tmp/lodgrasp_train_cache/'
+    tasks: ['task1']
+    num_points: 16384
+    num_object_points: 1024
+    cam_coord: False
+    num_rotations: 64
+    grid_resolution: 0.01
+    jitter_scale: 0.
+    contact_radius: 0.005
+    dist_above_table: 0.002
+    robot_prob: 1.0
+    offset_bins: [
+        0, 0.00794435329, 0.0158887021, 0.0238330509,
+        0.0317773996, 0.0397217484, 0.0476660972,
+        0.055610446, 0.0635547948, 0.0714991435, 0.08
+    ]
+    random_seed: -1
+    rotation_augmentation: False
+    add_depth_noise: False
+    downsample_points: True
+    downsample_to_fixed_batch_size: False
+    dataset_cls: 'PickPlaceDataset'
+    load_patch: False
+    load_discriminator_dataset: False # True when training the LOD-Grasp evaluator
+    patch_width: 256
+    prob_point_cloud : -1
+    object_root_dir : ''
+    grasp_root_dir : ''
+    dataset_name : 'acronym'
+    dataset_version : 'v1'
+    gripper_name: 'franka_panda'
+    num_grasps_per_object: -1
+    load_contact: False
+    prefiltering: False
+    discriminator_ratio: [0.50, 0.20, 0.25, 0.05, 0.0] # [0.40, 0.35, 0.15, 0.05, 0.05]
+    visualize_batch: False # visualize the batch datapoint during training
+    onpolicy_dataset_dir: null
+    onpolicy_dataset_h5_path: null
+    redundancy: 1
+    preload_dataset: True
+
+diffusion:
+    obs_backbone: 'pointnet'
+    checkpoint_object_encoder_pretrained: null
+    num_embed_dim: 256
+    num_obs_dim: 512
+    diffusion_embed_dim: 512
+    image_size: 256
+    num_diffusion_iters: 100
+    num_diffusion_iters_eval: 100
+    compositional_schedular: True
+    loss_pointmatching: True
+    loss_l1_pos: False
+    loss_l1_rot: False
+    grasp_repr: 'r3_6d'
+    kappa: -1
+    clip_sample: True
+    beta_schedule: 'squaredcos_cap_v2'
+    npn_architecture: 'ffn'
+    attention: 'cat'
+    gripper_name: 'franka_panda'
+    pose_repr: 'mlp'
+    num_grasps_per_object: 100 # Only used during eval
+    use_language_conditioning: true
+    clip_backbone: 'ViT-B/32'
+    lang_proj_dim: 512
+discriminator:
+    checkpoint: null
+    checkpoint_object_encoder_pretrained: null
+    obs_backbone: 'pointnet'
+    num_embed_dim: 256
+    num_obs_dim: 512
+    grasp_repr: 'r3_6d'
+    pose_repr: 'mlp'
+    topk_ratio: 0.75
+    kappa: 1.0
+    gripper_name: 'franka_panda'
+
+optimizer:
+    type: 'ADAMW'
+    base_batch_size: 128
+    base_lr: 0.0008
+    backbone_multiplier: 1.0
+    grad_clip: -1
+    weight_decay: 0.05
+    lr_scale_multiplier: 1.0
+    lr: 0.00005
+    momentum: 0.9
+
+train:
+    model_name: 'diffusion'
+    num_gpus: 1
+    port: '1234'
+    mask_thresh: 0.5
+    batch_size: 8
+    num_workers: 8
+    num_epochs: 160
+    print_freq: 25
+    plot_freq: 50
+    save_freq: 10
+    eval_freq: 5
+    checkpoint: null
+    log_dir: ''
+    num_scenes: null
+    single_process: False
+    debug_ddp: False
+
+eval:
+    model_name: 'diffusion-discriminator'
+    task: 'pick'
+    split: 'valid'
+    first_scene: -1
+    last_scene: 1000
+    scene: null
+    acronym_dir: ''
+    checkpoint: ''
+    output_dir: null
+    exp_name: null
+    cam_coord: False
+    object_thresh: 0.2
+    mask_thresh: 0.2
+    seed_thresh: null
+    num_seed_grasps: 150
+    max_num_grasps: 200
+    retract: 0.
+    grid_res: 0.01
+    placement_height: 0.02
+    placement_vis_radius: 0.2
+    batch_size: 4
+    num_workers: 1
+    print_freq: 1
+    num_procs: 1
+    num_vis: 5
+    num_runs: 1
+    debug: False
+    scene_file: ""
+    output_file: ""
+    write_output_file: True
+    grasp_seeder: False
+    config_save_file: null
+    color_grasp_with_conf: False
+
+meshcat:
+    visualize: True
+    point_size: 0.01
+    line_width: 2
+
+obj:
+    scale: 1.0
+    num_sample_points: 2024

@@ -1,0 +1,61 @@
+schema_version: 1
+stage: stage_i_part_orientation_prior
+language_mode: clip_strict
+categories: [knife, hammer, brush, drill, spoon, mug, pan, fork, key, spatula]
+data:
+  object_root_dir: /path/to/tutorial_object_dataset
+  grasp_root_dir: /path/to/tutorial_grasp_dataset
+  split_root_dir: /path/to/tutorial_object_dataset
+  train_split: train.txt
+  valid_split: valid.txt
+  rotation_augmentation: true
+  probability_point_cloud: 0.50
+  redundancy: 14
+generator:
+  point_count: 3500
+  grasps_per_object: 500
+  batch_size: 16
+  epochs: 6000
+  learning_rate: 1.0e-5
+  save_frequency: 1000
+  validation_frequency: 50
+  backbone: pointnet
+  grasp_representation: r3_so3
+  pose_network: mlp
+  attention: cat_attn
+  diffusion_steps_train: 10
+  diffusion_steps_eval: 10
+  beta_schedule: squaredcos_cap_v2
+  compositional_scheduler: true
+  loss_pointmatching: false
+  loss_l1_position: true
+  loss_l1_rotation: true
+  language_projection_dim: 512
+  clip_backbone: ViT-B/32
+evaluator:
+  point_count: 2048
+  grasps_per_object: 300
+  batch_size: 16
+  epochs: 8000
+  learning_rate: 2.0e-5
+  save_frequency: 1000
+  backbone: pointnet
+  grasp_representation: r3_so3
+  pose_network: mlp
+  topk_ratio: 0.75
+  discriminator_ratio: [0.50, 0.45, 0.00, 0.05, 0.00, 0.00, 0.00]
+  language_projection_dim: 512
+  clip_backbone: ViT-B/32
+optimizer:
+  type: AdamW
+  weight_decay: 0.05
+  gradient_clip: -1
+runtime:
+  workers: 6
+  gpus: 1
+  configured_random_seed: -1
+  checkpoint_rule: last.pth at configured save intervals
+evidence:
+  launcher: scripts/train_stage1.sh
+  retained_generator_config: formal Stage-I generator config
+  retained_evaluator_config: formal Stage-I evaluator config

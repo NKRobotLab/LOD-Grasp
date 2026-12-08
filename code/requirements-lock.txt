@@ -1,0 +1,41 @@
+--extra-index-url https://download.pytorch.org/whl/cu128
+
+# Core training and inference dependencies retained from the runnable environment.
+torch==2.7.0+cu128
+torchvision==0.22.0+cu128
+numpy==1.26.4
+scipy==1.16.3
+trimesh==4.5.3
+hydra-core==1.3.2
+omegaconf==2.3.0
+transformers==5.5.4
+peft==0.18.1
+bitsandbytes==0.49.2
+accelerate==1.13.0
+diffusers==0.37.1
+huggingface-hub==1.11.0
+clip @ git+https://github.com/openai/CLIP.git@ded190a052fdf4585bd685cee5bc96e0310d2c93
+ftfy==6.1.1
+regex==2026.4.4
+h5py==3.15.0
+webdataset==1.0.2
+scikit-learn==1.7.2
+matplotlib==3.10.3
+meshcat==0.3.2
+tensorboard==2.20.0
+imageio==2.37.0
+opencv-python==4.11.0.86
+pillow==11.2.1
+PyOpenGL==3.1.5
+tqdm==4.67.1
+PyYAML==6.0.2
+yourdfpy==0.0.56
+scene_synthesizer==1.15.0
+
+# Point-cloud rendering used by the training data loader.
+pyrender==0.1.17
+
+# OpenAI CLIP was retained at commit ded190a052fdf4585bd685cee5bc96e0310d2c93.
+# Install it separately when network access is permitted; cached weights can be
+# used offline. The source-asset SAM3 annotation runtime is not part of this
+# compact artifact and is not required for model training or metric replay.
