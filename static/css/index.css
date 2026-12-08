@@ -38,6 +38,23 @@
   font-display: swap;
 }
 
+/* Font Awesome Free 5.15.1 by Fonticons, Inc. */
+@font-face {
+  font-family: "Font Awesome 5 Free";
+  src: url("../fonts/fa-solid-900.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 900;
+  font-display: block;
+}
+
+@font-face {
+  font-family: "Font Awesome 5 Brands";
+  src: url("../fonts/fa-brands-400.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400;
+  font-display: block;
+}
+
 [hidden] { display: none !important; }
 button, select { font-family: inherit; }
 
@@ -58,6 +75,21 @@ button, select { font-family: inherit; }
 .author-name { color: hsl(204, 86%, 53%); }
 .publication-links { margin-top: 0.75rem; }
 .publication-links .link-block button { margin-block: 5px; }
+
+.publication-icon::before {
+  font-family: "Font Awesome 5 Free";
+  font-weight: 900;
+  line-height: 1;
+}
+
+.paper-icon::before { content: "\f1c1"; }
+.video-icon::before { content: "\f144"; }
+.citation-icon::before { content: "\f10e"; }
+.github-icon::before {
+  content: "\f09b";
+  font-family: "Font Awesome 5 Brands";
+  font-weight: 400;
+}
 
 .teaser .hero-body { padding-top: 1.5rem; }
 .teaser img {
