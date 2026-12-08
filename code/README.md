@@ -1,6 +1,5 @@
 # LOD-Grasp source code
 
-This directory contains the LOD-Grasp research implementation released from the paper review artifact. The package name and entry points are retained for compatibility.
 
 - `configs/` contains the training, inference, and ablation configurations.
 - `scripts/` contains the training and inference entry points.
