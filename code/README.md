@@ -1,12 +1,16 @@
 # LOD-Grasp source code
 
 
-- `configs/` contains the training, inference, and ablation configurations.
-- `scripts/` contains the training and inference entry points.
-- `lodgrasp/` contains the Python implementation and the PointNet++ CUDA extension.
-- `dataset_tools/` contains dataset-processing utilities, and `data/splits/` contains the split manifests.
+| Path | Contents |
+| --- | --- |
+| [`code/configs/`](code/configs/) | Training, inference, and ablation configurations |
+| [`code/scripts/`](code/scripts/) | Training and inference entry points |
+| [`code/lodgrasp/`](code/lodgrasp/) | Python implementation and PointNet++ CUDA extension |
+| [`code/dataset_tools/`](code/dataset_tools/) | Dataset-processing utilities |
+| [`code/data/splits/`](code/data/splits/) | Dataset split manifests |
 
-The supplied environment targets Python 3.11 and a CUDA-capable PyTorch setup. See `environment.yml` and `requirements-lock.txt` for dependencies. Training and inference require external data or checkpoints referenced by the configurations. This source directory contains no datasets, model checkpoints, or paper PDFs. See `python scripts/infer_lodgrasp.py --help` for the inference arguments after installing the dependencies.
+The supplied environment targets Python 3.11 and a CUDA-capable PyTorch setup. See `environment.yml` and `requirements-lock.txt` for dependencies. See `python scripts/infer_lodgrasp.py --help` for the inference arguments after installing the dependencies.
+
 
 ## Third-party notices
 
